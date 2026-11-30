@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import examples from '../data/ejemplos.json';
 import './home.css';
@@ -49,19 +49,24 @@ export default function Home() {
   const [install, setInstall] = useState<InstallPrompt>();
   const [installed, setInstalled] = useState(false);
 
+  const refreshVersion = useRef(0);
+
   async function refresh() {
+    const version = ++refreshVersion.current;
     try {
       const response = await fetch('/api/reportes', { signal: AbortSignal.timeout(5000) });
       if (!response.ok) throw new Error();
       const list: Report[] = await response.json();
+      if (version !== refreshVersion.current) return;
       setReports(list);
       saveLocal('pawfinder-catalog', list);
       setMode('online');
     } catch {
+      if (version !== refreshVersion.current) return;
       const cached = readLocal('pawfinder-catalog');
       const local = readLocal('pawfinder-local');
       setReports([...local, ...(cached.length ? cached : examples)]);
-      setMode(navigator.onLine ? 'demo' : 'offline');
+      setMode(cached.length || !navigator.onLine ? 'offline' : 'demo');
     }
   }
 
