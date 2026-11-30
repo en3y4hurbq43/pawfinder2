@@ -1,0 +1,6 @@
+node_modules/
+.expo/
+dist/
+data/
+.env*
+/230538-FHAI-IDGS10A-ACT1-1.docx
