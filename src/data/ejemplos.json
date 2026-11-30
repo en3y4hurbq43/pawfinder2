@@ -1,0 +1,35 @@
+[
+  {
+    "id": "luna",
+    "name": "Luna",
+    "species": "Perro",
+    "status": "Perdida",
+    "zone": "Jardines de la Asunción",
+    "description": "Golden retriever con collar rojo. Es tranquila y responde a su nombre.",
+    "contact": "",
+    "createdAt": "2026-11-28T18:00:00Z",
+    "photo": "/images/luna.jpg"
+  },
+  {
+    "id": "milo",
+    "name": "Milo",
+    "species": "Gato",
+    "status": "Encontrada",
+    "zone": "Barrio de San Marcos",
+    "description": "Gato atigrado encontrado cerca del jardín. Tiene un collar azul.",
+    "contact": "",
+    "createdAt": "2026-11-27T16:00:00Z",
+    "photo": ""
+  },
+  {
+    "id": "nala",
+    "name": "Nala",
+    "species": "Perro",
+    "status": "Perdida",
+    "zone": "Colonia del Valle",
+    "description": "Perrita pequeña de pelaje café. Lleva un pañuelo verde.",
+    "contact": "",
+    "createdAt": "2026-11-26T16:00:00Z",
+    "photo": ""
+  }
+]
