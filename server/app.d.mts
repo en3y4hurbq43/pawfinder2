@@ -4,4 +4,4 @@ type ReportStore = {
   add(report: StoredReport): unknown;
 };
 
-export function handleAppRequest(request: Request, store: ReportStore): Promise<Response | null>;
+export function handleAppRequest(request: Request, store: ReportStore, publicOrigin?: string): Promise<Response | null>;

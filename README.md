@@ -32,7 +32,7 @@ El ZIP de referencia aportó Expo SDK 57, Expo Router, React y TypeScript. PawFi
 El proyecto de Expo está vinculado a `@axel616s/pawfinder`. Para preparar un despliegue que permita publicar reportes:
 
 1. Aplica [el esquema de PawFinder](supabase/001_pawfinder_reports.sql) desde el editor SQL del proyecto de Supabase.
-2. Configura `PAWFINDER_SUPABASE_URL` y `PAWFINDER_SUPABASE_SECRET_KEY` en el entorno `production` del proyecto de Expo. Guarda la clave con visibilidad `Sensitive` y úsala únicamente en el servidor.
+2. Configura `PAWFINDER_SUPABASE_URL` y `PAWFINDER_SUPABASE_SECRET_KEY` en el entorno `production` del proyecto de Expo. Guarda la clave con visibilidad `Sensitive` y úsala únicamente en el servidor. Configura `PAWFINDER_PUBLIC_ORIGIN` con el dominio de producción, sin la barra final.
 3. Genera la versión web y publícala.
 
 ```sh

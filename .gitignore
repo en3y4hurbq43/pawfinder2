@@ -5,3 +5,4 @@ dist/
 .env*
 /230538-FHAI-IDGS10A-ACT1-1.docx
 /dist-expo/
+/supabase/.temp/

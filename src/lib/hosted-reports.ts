@@ -34,7 +34,7 @@ const store = {
 
 export async function serveReports(request: Request) {
   try {
-    return await handleAppRequest(request, store) ?? new Response(null, { status: 404 });
+    return await handleAppRequest(request, store, process.env.PAWFINDER_PUBLIC_ORIGIN) ?? new Response(null, { status: 404 });
   } catch (error) {
     console.error(error instanceof Error ? error.message : 'Error de almacenamiento.');
     return Response.json({ error: 'El servicio de reportes no está disponible.' }, { status: 503 });

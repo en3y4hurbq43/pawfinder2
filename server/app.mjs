@@ -63,7 +63,7 @@ function serverPage(reports) {
   return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reportes | PawFinder</title><style>body{margin:0;background:#f8f7f2;color:#15392f;font:1rem system-ui}main{max-width:720px;padding:24px;margin:auto}article{border:1px solid #cbd9cc;border-radius:12px;padding:16px;margin:12px 0;background:#fffdf8;overflow-wrap:anywhere}h2{margin:0 0 8px}a{color:inherit}</style></head><body><main><a href="/">Volver a PawFinder</a><h1>Reportes recientes</h1>' + rows + '</main></body></html>';
 }
 
-export async function handleAppRequest(request, store) {
+export async function handleAppRequest(request, store, publicOrigin) {
   const { pathname, origin } = new URL(request.url);
   if (pathname !== '/api/reportes' && pathname !== '/reportes') return null;
   if (request.method === 'GET') {
@@ -74,7 +74,7 @@ export async function handleAppRequest(request, store) {
   }
   if (pathname !== '/api/reportes' || request.method !== 'POST') return json({ error: 'Método no permitido.' }, 405);
   const sender = request.headers.get('origin');
-  if (sender && sender !== origin) return json({ error: 'Origen no permitido.' }, 403);
+  if (sender && sender !== origin && sender !== publicOrigin) return json({ error: 'Origen no permitido.' }, 403);
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return json({ error: 'Usa el formato JSON.' }, 415);
   let report;
   try { report = validate(await boundedJson(request)); }
