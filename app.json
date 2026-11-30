@@ -1,1 +1,22 @@
-{"expo":{"name":"PawFinder","slug":"pawfinder","version":"1.0.0","scheme":"pawfinder","web":{"output":"static","favicon":"./public/icons/paw-192.png"},"plugins":["expo-router"]}}
+{
+  "expo": {
+    "name": "PawFinder",
+    "slug": "pawfinder",
+    "version": "1.0.0",
+    "scheme": "pawfinder",
+    "web": {
+      "output": "static",
+      "favicon": "./public/icons/paw-192.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ad35dab0-7c2f-4ad1-8dd0-ab35c4efcbd0"
+      }
+    },
+    "owner": "axel616s"
+  }
+}

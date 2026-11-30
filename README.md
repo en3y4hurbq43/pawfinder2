@@ -12,7 +12,9 @@ npm run build
 npm start
 ```
 
-Abre [PawFinder](http://localhost:8080). La API y la vista HTML del servidor funcionan en el mismo puerto. El servidor guarda los reportes en `data/pawfinder.db`. Puedes configurar `PORT`, `HOST` y `PAWFINDER_DB`.
+Abre la URL que imprime `npm start`. El puerto inicial es 8080. Si está ocupado, el servidor prueba los siguientes hasta el 8090. La API y la vista HTML del servidor funcionan en el mismo puerto. El servidor guarda los reportes en `data/pawfinder.db`.
+
+Puedes configurar `PORT`, `HOST` y `PAWFINDER_DB`. Si defines `PORT`, el servidor usa ese puerto. Por ejemplo, en PowerShell ejecuta `$env:PORT = '8092'` y luego `npm start`.
 
 ## Funcionalidad
 
@@ -23,7 +25,22 @@ Abre [PawFinder](http://localhost:8080). La API y la vista HTML del servidor fun
 - La instalación y las notificaciones dependen del navegador. La confirmación de publicación usa una notificación local cuando el usuario concede permiso. En un móvil compatible, el selector de imagen puede abrir la cámara.
 - Para instalar o probar el Service Worker usa la compilación y el servidor de producción en localhost o HTTPS.
 
-El ZIP de referencia aportó Expo SDK 57, Expo Router, React y TypeScript. PawFinder usa una API propia sobre SQLite local y un adaptador de Cloudflare D1 para Sites. El build de desarrollo de Expo puede mostrar el modo local cuando se ejecuta sin el servidor de API.
+El ZIP de referencia aportó Expo SDK 57, Expo Router, React y TypeScript. PawFinder usa SQLite en el servidor local y Supabase en Expo Hosting. Cuando el servidor de API no está disponible, el navegador puede mostrar un catálogo local.
+
+## Expo Hosting
+
+El proyecto de Expo está vinculado a `@axel616s/pawfinder`. Para preparar un despliegue que permita publicar reportes:
+
+1. Aplica [el esquema de PawFinder](supabase/001_pawfinder_reports.sql) desde el editor SQL del proyecto de Supabase.
+2. Configura `PAWFINDER_SUPABASE_URL` y `PAWFINDER_SUPABASE_SECRET_KEY` en el entorno `production` del proyecto de Expo. Guarda la clave con visibilidad `Sensitive` y úsala únicamente en el servidor.
+3. Genera la versión web y publícala.
+
+```sh
+npm run build:hosting
+npx eas-cli@latest deploy --export-dir dist-expo --environment production --prod
+```
+
+La compilación de hosting empaqueta el frontend, el Service Worker y las rutas `/api/reportes` y `/reportes`. Usa la URL de producción que devuelve Expo.
 
 ## Comprobaciones
 

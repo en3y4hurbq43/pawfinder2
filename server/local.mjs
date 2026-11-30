@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { once } from 'node:events';
 import { Readable } from 'node:stream';
 import { readFile, mkdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
@@ -17,9 +18,10 @@ const store = {
 };
 const root = resolve('dist');
 const port = Number(process.env.PORT || 8080);
+const host = process.env.HOST || '0.0.0.0';
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
-createServer(async (incoming, outgoing) => {
+const server = createServer(async (incoming, outgoing) => {
   try {
     const url = new URL('http://' + incoming.headers.host + incoming.url);
     const options = { method: incoming.method, headers: incoming.headers };
@@ -50,4 +52,36 @@ createServer(async (incoming, outgoing) => {
     if (!outgoing.headersSent) outgoing.writeHead(500, { 'Content-Type': 'application/json' });
     outgoing.end(JSON.stringify({ error: 'No se pudo completar la solicitud.' }));
   }
-}).listen(port, process.env.HOST || '0.0.0.0', () => console.log('PawFinder · http://localhost:' + port));
+});
+
+async function start() {
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new Error('PORT debe ser un número entero entre 0 y 65535.');
+  }
+
+  const lastPort = process.env.PORT ? port : 8090;
+  for (let candidate = port; candidate <= lastPort; candidate++) {
+    try {
+      await once(server.listen(candidate, host), 'listening');
+    } catch (error) {
+      if (error.code !== 'EADDRINUSE') throw error;
+      if (candidate === lastPort) {
+        const occupied = port === lastPort ? `El puerto ${port} está ocupado.` : `Los puertos ${port} a ${lastPort} están ocupados.`;
+        throw new Error(occupied + ' Configura PORT con un puerto disponible y vuelve a ejecutar npm start.');
+      }
+      continue;
+    }
+
+    if (candidate !== port) console.log(`El puerto ${port} está ocupado. Se usará el puerto ${candidate}.`);
+    console.log('PawFinder · http://localhost:' + server.address().port);
+    return;
+  }
+}
+
+try {
+  await start();
+} catch (error) {
+  console.error('PawFinder · ' + error.message);
+  db.close();
+  process.exitCode = 1;
+}

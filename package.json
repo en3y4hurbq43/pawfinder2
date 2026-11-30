@@ -39,7 +39,8 @@
     "dev": "expo start --web",
     "build": "expo export --platform web && node scripts/pwa.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters"
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "build:hosting": "node scripts/expo-hosting.mjs"
   },
   "private": true,
   "engines": {

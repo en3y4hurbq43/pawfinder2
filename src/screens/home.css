@@ -7,7 +7,7 @@ button{cursor:pointer}
 button:disabled{cursor:wait;opacity:.6}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid #45915c;outline-offset:3px}
-.page{background:#f8f7f2;min-height:100%;overflow-wrap:anywhere}
+.page{background:#f8f7f2;height:100dvh;overflow-y:auto;overflow-wrap:anywhere}
 .frame{width:min(1120px,calc(100% - 60px));margin-inline:auto}
 .top{background:#fffdf8;border-bottom:1px solid #e7e8de}
 .nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:14px}
