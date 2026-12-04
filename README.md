@@ -16,6 +16,8 @@ Abre la URL que imprime `npm start`. El puerto inicial es 8080. Si está ocupado
 
 Puedes configurar `PORT`, `HOST` y `PAWFINDER_DB`. Si defines `PORT`, el servidor usa ese puerto. Por ejemplo, en PowerShell ejecuta `$env:PORT = '8092'` y luego `npm start`.
 
+Para habilitar el catálogo remoto en local, configura `PAWFINDER_DOG_API_KEY` y `PAWFINDER_CAT_API_KEY` en `data/breeds.env`. El servidor lee ese archivo al iniciar. Git ignora el directorio `data/`.
+
 ## Funcionalidad
 
 - Publicación de reportes con nombre, especie, estado, zona y descripción. Se puede añadir contacto público, una foto y una ubicación aproximada.
@@ -41,6 +43,14 @@ npx eas-cli@latest deploy --export-dir dist-expo --environment production --prod
 ```
 
 La compilación de hosting empaqueta el frontend, el Service Worker y las rutas `/api/reportes` y `/reportes`. Usa la URL de producción que devuelve Expo.
+
+### Cuentas y APIs de PawFinder
+
+Aplica también `supabase/002_pawfinder_cuentas.sql` y `supabase/003_pawfinder_fotos.sql`. Para compilar el cliente con cuentas, define `EXPO_PUBLIC_PAWFINDER_SUPABASE_URL` y `EXPO_PUBLIC_PAWFINDER_SUPABASE_KEY` en `.env.local`. La segunda variable admite únicamente la clave publicable. Configura en Supabase la URL de la app como destino permitido para confirmar cuentas por correo.
+
+Para probar las funciones de Supabase y la ruta `/api/lugares` en local, ejecuta `npm run build:hosting` y `npx expo serve dist-expo` con las variables privadas del servidor. El comando `npm start` ejecuta la variante con SQLite.
+
+Razas consulta The Dog API y The Cat API, con un catálogo local si el proveedor falla. Configura `PAWFINDER_DOG_API_KEY` y `PAWFINDER_CAT_API_KEY` como variables privadas del servidor para habilitar el catálogo remoto. MyMemory traduce un extracto del texto al solicitarlo. El mapa usa OpenStreetMap. La búsqueda de lugares consulta Nominatim al pulsar el botón y comparte un límite de una solicitud cada 1,1 segundos entre las instancias que usan la misma base. `PAWFINDER_GEOCODER_URL` permite configurar otro servidor Nominatim.
 
 ## Comprobaciones
 

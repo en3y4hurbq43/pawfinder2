@@ -14,6 +14,10 @@ function staticResponse(request) {
 export default {
   async fetch(request, env) {
     const store = {
+      async find(id) {
+        const row = await env.DB.prepare('SELECT payload FROM reports WHERE id = ?').bind(id).first();
+        return row && JSON.parse(row.payload);
+      },
       async list() {
         const { results } = await env.DB.prepare('SELECT payload FROM reports ORDER BY created_at DESC LIMIT 100').all();
         return results.map(row => JSON.parse(row.payload));

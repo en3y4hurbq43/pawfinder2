@@ -5,15 +5,21 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { resolve, sep, extname } from 'node:path';
 import { handleAppRequest } from './app.mjs';
+import { serveBreeds } from './breeds.mjs';
 
 const dbPath = resolve(process.env.PAWFINDER_DB || 'data/pawfinder.db');
 await mkdir(resolve(dbPath, '..'), { recursive: true });
 const db = new DatabaseSync(dbPath);
 db.exec('CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, payload TEXT NOT NULL)');
 const select = db.prepare('SELECT payload FROM reports ORDER BY created_at DESC LIMIT 100');
+const selectById = db.prepare('SELECT payload FROM reports WHERE id = ?');
 const insert = db.prepare('INSERT INTO reports VALUES (?, ?, ?)');
 const store = {
   list: () => select.all().map(row => JSON.parse(row.payload)),
+  find(id) {
+    const row = selectById.get(id);
+    return row && JSON.parse(row.payload);
+  },
   add: report => insert.run(report.id, report.createdAt, JSON.stringify(report)),
 };
 const root = resolve('dist');
@@ -29,7 +35,10 @@ const server = createServer(async (incoming, outgoing) => {
       options.body = Readable.toWeb(incoming);
       options.duplex = 'half';
     }
-    const response = await handleAppRequest(new Request(url, options), store);
+    const request = new Request(url, options);
+    const response = url.pathname === '/api/razas'
+      ? incoming.method === 'GET' ? await serveBreeds(request) : new Response(null, { status: 405, headers: { Allow: 'GET' } })
+      : await handleAppRequest(request, store);
     if (response) {
       outgoing.writeHead(response.status, Object.fromEntries(response.headers));
       outgoing.end(Buffer.from(await response.arrayBuffer()));

@@ -52,7 +52,10 @@ function validate(input) {
     }
     location = { latitude: Number(latitude.toFixed(3)), longitude: Number(longitude.toFixed(3)) };
   }
-  return { name, zone, description, contact, species, status, photo, location, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+  const breed = field('breed', 'raza', 100, false);
+  const color = field('color', 'color', 60, false);
+  const size = field('size', 'tamaño', 30, false);
+  return { name, zone, description, contact, species, status, photo, location, breed, color, size, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
 }
 
 function serverPage(reports) {
@@ -64,9 +67,19 @@ function serverPage(reports) {
 }
 
 export async function handleAppRequest(request, store, publicOrigin) {
-  const { pathname, origin } = new URL(request.url);
+  const { pathname, origin, searchParams } = new URL(request.url);
   if (pathname !== '/api/reportes' && pathname !== '/reportes') return null;
   if (request.method === 'GET') {
+    const id = pathname === '/api/reportes' ? searchParams.get('id') : null;
+    if (id !== null) {
+      const example = examples.find(report => report.id === id);
+      if (example) return json(example);
+      if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
+        return json({ error: 'Reporte no encontrado.' }, 404);
+      }
+      const report = await store.find(id);
+      return report ? json(report) : json({ error: 'Reporte no encontrado.' }, 404);
+    }
     const reports = [...await store.list(), ...examples];
     return pathname === '/api/reportes' ? json(reports) : new Response(serverPage(reports), {
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -79,6 +92,12 @@ export async function handleAppRequest(request, store, publicOrigin) {
   let report;
   try { report = validate(await boundedJson(request)); }
   catch { return json({ error: 'Revisa los campos y el tamaño de la foto.' }, 400); }
-  await store.add(report);
+  if (request.headers.has('authorization') && store.getOwner) {
+    const owner = await store.getOwner(request);
+    if (!owner) return json({ error: 'Vuelve a iniciar sesión para publicar.' }, 401);
+    await store.add(report, owner);
+  } else {
+    await store.add(report);
+  }
   return json(report, 201);
 }
